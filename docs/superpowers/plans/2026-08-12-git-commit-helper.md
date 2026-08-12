@@ -233,7 +233,7 @@ param(
 )
 
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-$ErrorActionPreference = 'Stop'
+$ErrorActionPreference = 'Continue'
 
 function Write-Err {
     param([string]$Text)
@@ -377,7 +377,7 @@ function Test-CommitPaths {
         & $script:helper commit -MessageFile $msgFile -Paths 'one.txt' 2>&1 | Out-Null
         $code = $LASTEXITCODE
         Assert-ExitCode $code 0 'paths subset: exit 0'
-        $files = ((git diff-tree --no-commit-id --name-only -r HEAD) -join "`n")
+        $files = ((git diff-tree --root --no-commit-id --name-only -r HEAD) -join "`n")
         Assert-Contains $files 'one.txt' 'paths subset: only one.txt committed'
         $status = ((git status --porcelain=v1) -join "`n")
         Assert-Contains $status 'A  two.txt' 'paths subset: two.txt remains staged'
@@ -455,14 +455,14 @@ param(
     [string]$Mode,
 
     [Parameter(Mandatory = $false)]
-    [string]$MessageFile,
+[string]$MessageFile,
 
     [Parameter(Mandatory = $false)]
     [string[]]$Paths
 )
 
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-$ErrorActionPreference = 'Stop'
+$ErrorActionPreference = 'Continue'
 
 function Write-Err {
     param([string]$Text)
@@ -507,13 +507,15 @@ if ($Mode -eq 'commit') {
 
         if ($PSBoundParameters.ContainsKey('Paths') -and $Paths.Count -gt 0) {
             & git add -- @Paths
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & git commit -F $MessageFile -- @Paths
+            exit $LASTEXITCODE
         } else {
             & git add -A
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & git commit -F $MessageFile
+            exit $LASTEXITCODE
         }
-        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-        & git commit -F $MessageFile
-        exit $LASTEXITCODE
     } catch {
         Write-Err $_.Exception.Message
         exit 1
@@ -816,3 +818,11 @@ Expected: `SKILL.md` and `scripts/git-commit-helper.ps1` present.
 - [ ] **Step 3: Report completion**
 
 Report: tests pass, skill installed, and Codex will auto-discover `git-commit-helper` in the next session. The user can then say "帮我提交代码" to trigger it.
+
+---
+
+## Plan Corrections (applied during Task 3-4 execution)
+
+1. **`git diff-tree --root`**: Test-CommitPaths runs in a fresh repo, so the commit under test is a ROOT commit. `git diff-tree` omits root-commit diffs unless `--root` is passed. Test updated accordingly.
+2. **`$ErrorActionPreference = 'Continue'` instead of `'Stop'`**: In PowerShell 5.1, `Stop` combined with a caller-side `2>&1` redirection converts native git stderr into an ErrorRecord and throws (observed: `git add -A` throwing on the CRLF autocrlf warning, aborting the commit with exit 1). The script already handles git failures via explicit `$LASTEXITCODE` checks and uses try/catch for terminating errors (missing git, .NET exceptions), so `Continue` is correct and robust.
+3. **`git commit -F $MessageFile -- @Paths`**: The original plan code staged the confirmed paths but committed ALL staged files, which would commit files outside the user-confirmed scope (Test-CommitPaths would fail). Passing the pathspec to `git commit` restricts the commit to exactly the confirmed paths.
