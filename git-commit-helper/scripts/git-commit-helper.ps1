@@ -1,12 +1,18 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true, Position = 0)]
-    [ValidateSet('analyze')]
-    [string]$Mode
+    [ValidateSet('analyze', 'commit')]
+    [string]$Mode,
+
+    [Parameter(Mandatory = $false)]
+    [string]$MessageFile,
+
+    [Parameter(Mandatory = $false)]
+    [string[]]$Paths
 )
 
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-$ErrorActionPreference = 'Stop'
+$ErrorActionPreference = 'Continue'
 
 function Write-Err {
     param([string]$Text)
@@ -31,6 +37,39 @@ function Format-Stat {
     param($Stat)
     if ($null -eq $Stat -or $Stat.Add -eq '-') { return '' }
     return (' (+' + $Stat.Add + '/-' + $Stat.Del + ')')
+}
+
+if ($Mode -eq 'commit') {
+    try {
+        if ([string]::IsNullOrWhiteSpace($MessageFile)) {
+            Write-Err '[git-commit-helper] error: -MessageFile is required'
+            exit 2
+        }
+        if (-not (Test-Path -LiteralPath $MessageFile)) {
+            Write-Err '[git-commit-helper] error: message file not found: ' + $MessageFile
+            exit 2
+        }
+        $msg = [IO.File]::ReadAllText($MessageFile)
+        if ([string]::IsNullOrWhiteSpace($msg)) {
+            Write-Err '[git-commit-helper] error: message file is empty'
+            exit 2
+        }
+
+        if ($PSBoundParameters.ContainsKey('Paths') -and $Paths.Count -gt 0) {
+            & git add -- @Paths
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & git commit -F $MessageFile -- @Paths
+            exit $LASTEXITCODE
+        } else {
+            & git add -A
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & git commit -F $MessageFile
+            exit $LASTEXITCODE
+        }
+    } catch {
+        Write-Err $_.Exception.Message
+        exit 1
+    }
 }
 
 try {

@@ -165,7 +165,7 @@ function Test-CommitPaths {
         & $script:helper commit -MessageFile $msgFile -Paths 'one.txt' 2>&1 | Out-Null
         $code = $LASTEXITCODE
         Assert-ExitCode $code 0 'paths subset: exit 0'
-        $files = ((git diff-tree --no-commit-id --name-only -r HEAD) -join "`n")
+        $files = ((git diff-tree --root --no-commit-id --name-only -r HEAD) -join "`n")
         Assert-Contains $files 'one.txt' 'paths subset: only one.txt committed'
         $status = ((git status --porcelain=v1) -join "`n")
         Assert-Contains $status 'A  two.txt' 'paths subset: two.txt remains staged'
