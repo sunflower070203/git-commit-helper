@@ -30,7 +30,7 @@
 | --- | --- | --- |
 | GitHub 仓库 | 已上线 | 零门槛，当前主渠道 |
 | ClawHub | 已发布 | 免费发布、无上架费；需注册免费账号 |
-| npx / npm | 包已构建，待发布 | 需 npm 账号；包名 `git-commit-helper-skill` 已锁定 |
+| npx / npm | 已发布 | 需 npm 账号；包名 `git-commit-helper-skill` |
 | OpenAI 官方市场 | 待提交 | 需插件提交门户审核，ChatGPT / Codex 共用目录 |
 | agentskills.io 规范 | 已兼容 | 目录结构与 frontmatter 符合开放标准 |
 
@@ -71,6 +71,8 @@ clawhub install @sunflower070203/git-commit-helper
 ```powershell
 npx git-commit-helper-skill --codex    # 或 --claude；不传参数默认 codex
 ```
+
+已发布（2026-08-20）：[git-commit-helper-skill@1.0.0](https://www.npmjs.com/package/git-commit-helper-skill)（MIT），`npm pack` 与临时目录端到端安装均已验证。
 
 风险：npm 包名一旦发布很难回收；需要维护版本号与更新流程。
 
