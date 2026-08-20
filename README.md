@@ -22,6 +22,56 @@
 
 3. 说「帮我提交代码」即可触发。
 
+## 分发渠道
+
+当前以 GitHub 仓库为主渠道；以下渠道均已调研，状态与门槛各不相同，发布前需确认选择哪些（可并行）。
+
+| 渠道 | 状态 | 门槛 / 说明 |
+| --- | --- | --- |
+| GitHub 仓库 | 已上线 | 零门槛，当前主渠道 |
+| ClawHub | 待发布 | 免费发布、无上架费；需注册免费账号 |
+| npx / npm | 待发布 | 需 npm 账号；包名 `git-commit-helper` 已被占用 |
+| OpenAI 官方市场 | 待提交 | 需插件提交门户审核，ChatGPT / Codex 共用目录 |
+| agentskills.io 规范 | 已兼容 | 目录结构与 frontmatter 符合开放标准 |
+
+### ClawHub
+
+ClawHub 是 OpenClaw 官方的技能/插件注册中心。发布免费，但官方明确不支持付费技能或按次定价——如果想靠技能直接变现，ClawHub 不是合适渠道；适合公开分发与曝光。发布命令：
+
+```powershell
+npm i -g clawhub
+clawhub login          # GitHub 账号登录；无头环境用 clawhub login --token clh_...
+clawhub whoami
+clawhub skill publish ./git-commit-helper --slug git-commit-helper --name "Git Commit Helper" --changelog "Initial release"
+```
+
+首次发布版本为 1.0.0，后续重复发布自动递增 patch 版本；`--dry-run` 可先预览。发布前建议在 SKILL.md 元数据中声明依赖（git、powershell）与环境要求。第三方报道称 ClawHub 生态可一键导入 Claude、Codex、Cursor，正式发布前建议在官网确认导入范围。
+
+### npx / npm
+
+把 skill 打包成 npm 包，用户执行 `npx <包名>` 即可安装到 `~/.claude/skills/` 或 `.codex/skills/`。生态已有现成脚手架（如 `@ubuligan/npm-skill-publisher`、`pm-claude-skills`、`skillhu`），也可手写一个安装脚本。
+
+包名可用性（2026-08-20 查询 npm registry）：
+
+- `git-commit-helper`：已被占用（v0.0.1）
+- `@sunflower070203/git-commit-helper`：可用
+- `git-commit-helper-skill`：可用
+- `git-commit-helper-cli`：可用
+
+风险：npm 包名一旦发布很难回收；需要维护版本号与更新流程；与已存在的同名包（内容未知）会产生搜索混淆。
+
+### OpenAI 官方市场
+
+ChatGPT 与 Codex 共用「通用插件目录」，公开插件需在[插件提交门户](https://developers.openai.com/plugins/deploy/submission)提交，审核通过后由作者手动发布。开发阶段可用本地 marketplace 先行测试。说明：该页面当前直连返回 403，此处为搜索结果摘要，正式提交前需再次核实流程细节。
+
+### agentskills.io 规范兼容
+
+本 skill 的目录结构（`SKILL.md` + `scripts/` + `tests/`）与 frontmatter（`name`、`description`）符合 [Agent Skills 开放规范](https://agentskills.io/specification)，可用官方校验工具验证：
+
+```powershell
+npx skills-ref validate ./git-commit-helper
+```
+
 ## 使用流程
 
 1. 模型运行 `analyze` 获取改动摘要，原样展示给你
@@ -50,6 +100,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File git-commit-helper\tests\run-
 预期输出：`RESULT: 22 passed, 0 failed`，退出码 0。
 
 覆盖场景：空改动、混合改动 + 未跟踪文件、初始提交、merge 进行中、含引号/emoji/中文/多行的提交消息、排除路径提交、空消息拒绝、pre-commit hook 失败。
+
+最近一次复核（2026-08-20）：`RESULT: 22 passed, 0 failed`，退出码 0。
 
 ## 环境要求
 
