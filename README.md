@@ -29,8 +29,8 @@
 | 渠道 | 状态 | 门槛 / 说明 |
 | --- | --- | --- |
 | GitHub 仓库 | 已上线 | 零门槛，当前主渠道 |
-| ClawHub | 待发布 | 免费发布、无上架费；需注册免费账号 |
-| npx / npm | 待发布 | 需 npm 账号；包名 `git-commit-helper` 已被占用 |
+| ClawHub | 已发布 | 免费发布、无上架费；需注册免费账号 |
+| npx / npm | 包已构建，待发布 | 需 npm 账号；包名 `git-commit-helper-skill` 已锁定 |
 | OpenAI 官方市场 | 待提交 | 需插件提交门户审核，ChatGPT / Codex 共用目录 |
 | agentskills.io 规范 | 已兼容 | 目录结构与 frontmatter 符合开放标准 |
 
@@ -47,6 +47,14 @@ clawhub skill publish ./git-commit-helper --slug git-commit-helper --name "Git C
 
 首次发布版本为 1.0.0，后续重复发布自动递增 patch 版本；`--dry-run` 可先预览。发布前建议在 SKILL.md 元数据中声明依赖（git、powershell）与环境要求。第三方报道称 ClawHub 生态可一键导入 Claude、Codex、Cursor，正式发布前建议在官网确认导入范围。
 
+已发布（2026-08-20）：[@sunflower070203/git-commit-helper](https://clawhub.ai/sunflower070203/skills/git-commit-helper) v1.0.0。OpenClaw 用户安装：
+
+```powershell
+clawhub install @sunflower070203/git-commit-helper
+```
+
+注意：SKILL.md 未声明 license 时，ClawHub 默认标为 MIT-0。
+
 ### npx / npm
 
 把 skill 打包成 npm 包，用户执行 `npx <包名>` 即可安装到 `~/.claude/skills/` 或 `.codex/skills/`。生态已有现成脚手架（如 `@ubuligan/npm-skill-publisher`、`pm-claude-skills`、`skillhu`），也可手写一个安装脚本。
@@ -55,10 +63,16 @@ clawhub skill publish ./git-commit-helper --slug git-commit-helper --name "Git C
 
 - `git-commit-helper`：已被占用（v0.0.1）
 - `@sunflower070203/git-commit-helper`：可用
-- `git-commit-helper-skill`：可用
+- `git-commit-helper-skill`：已锁定（本仓库 `package.json`）
 - `git-commit-helper-cli`：可用
 
-风险：npm 包名一旦发布很难回收；需要维护版本号与更新流程；与已存在的同名包（内容未知）会产生搜索混淆。
+本仓库根目录即 npm 包（`package.json` + `bin/install.js`），`files` 只打包 `git-commit-helper/` 与 `bin/`，不复制第二份 skill。发布后用户可执行：
+
+```powershell
+npx git-commit-helper-skill --codex    # 或 --claude；不传参数默认 codex
+```
+
+风险：npm 包名一旦发布很难回收；需要维护版本号与更新流程。
 
 ### OpenAI 官方市场
 
@@ -89,6 +103,12 @@ git-commit-helper/
 └── tests/
     ├── fixtures/expected-msg.txt
     └── run-tests.ps1           # 依赖零、基于临时 git 仓库的测试框架
+
+npm 包（git-commit-helper-skill）
+├── package.json
+├── bin/
+│   └── install.js              # npx 安装器：复制 skill 到 codex/claude 技能目录
+└── git-commit-helper/          # 与上方同一份目录，不重复维护
 ```
 
 ## 测试

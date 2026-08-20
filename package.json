@@ -1,0 +1,33 @@
+{
+  "name": "git-commit-helper-skill",
+  "version": "1.0.0",
+  "description": "An installable agent skill that analyzes git changes, drafts a Conventional Commits message, and commits only after user confirmation. Works with Codex, Claude Code, and any agent that reads SKILL.md.",
+  "keywords": [
+    "skill",
+    "git",
+    "conventional-commits",
+    "codex",
+    "claude",
+    "agent",
+    "cli"
+  ],
+  "license": "MIT",
+  "bin": {
+    "git-commit-helper-skill": "bin/install.js"
+  },
+  "files": [
+    "bin",
+    "git-commit-helper"
+  ],
+  "engines": {
+    "node": ">=16"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sunflower070203/git-commit-helper.git"
+  },
+  "homepage": "https://github.com/sunflower070203/git-commit-helper",
+  "bugs": {
+    "url": "https://github.com/sunflower070203/git-commit-helper/issues"
+  }
+}
